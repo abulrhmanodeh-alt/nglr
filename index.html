@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة نجلر | NGLR</title>
+<meta name="description" content="لوحة تحكم متجر نجلر: التذاكر، طلبات التقديم، الرسائل والإعدادات.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0710">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231a0f2e'/><text x='32' y='42' font-size='26' text-anchor='middle' fill='%23a78bfa' font-family='Arial' font-weight='800'>N</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <span class="mark" aria-hidden="true">NG</span>
+    <h1>لوحة تحكم نجلر</h1>
+    <p id="gateMsg">تحكم بالتذاكر وطلبات التقديم والرسائل وإعدادات السيرفر — كل شي من مكان واحد 💜</p>
+    <a class="btn primary big" id="loginBtn" href="#">السماح للبوت</a>
+    <p class="small"><a href="privacy.html">السياسات والخصوصية</a></p>
+  </div>
+</section>
+
+<section class="gate" id="picker" hidden>
+  <div class="gate-card">
+    <span class="mark" aria-hidden="true">NG</span>
+    <h1>اختار السيرفر</h1>
+    <div class="list" id="pickList" style="text-align:start;margin-top:16px"></div>
+  </div>
+</section>
+
+<div class="app" id="app" hidden>
+  <aside class="side" id="side" aria-label="القائمة">
+    <div class="brand"><span class="mark" aria-hidden="true">NG</span><div><b>نجلر | NGLR</b><span>لوحة التحكم</span></div></div>
+    <button class="nav" data-page="overview" aria-current="page"><span class="ic" aria-hidden="true">📊</span>نظرة عامة</button>
+    <button class="nav" data-page="tickets"><span class="ic" aria-hidden="true">🎫</span>التذاكر<span class="badge num" id="bOpen" hidden></span></button>
+    <button class="nav" data-page="apps"><span class="ic" aria-hidden="true">📝</span>طلبات التقديم<span class="badge num" id="bApps" hidden></span></button>
+    <button class="nav" data-page="send"><span class="ic" aria-hidden="true">📣</span>إرسال رسالة</button>
+    <button class="nav" data-page="team"><span class="ic" aria-hidden="true">👥</span>الفريق</button>
+    <button class="nav" data-page="settings"><span class="ic" aria-hidden="true">⚙️</span>الإعدادات</button>
+    <div class="me"><img id="meAv" alt=""><div><b id="meName">—</b><small>مسجّل دخول</small></div><button class="btn sm" id="logout" aria-label="تسجيل خروج">⎋</button></div>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- نظرة عامة -->
+    <section data-page="overview">
+      <div class="top"><button class="btn sm menu" aria-label="القائمة">☰</button><div><h1>نظرة عامة</h1><p id="updated">—</p></div><div class="gl"><img id="gIcon" alt=""><b id="gName">—</b></div></div>
+      <div class="grid stats">
+        <div class="card stat hero"><div class="k">🎫 تذاكر مفتوحة</div><div class="v" id="sOpen">—</div><div class="s">تنتظر الرد أو قيد العمل</div></div>
+        <div class="card stat"><div class="k">✅ تذاكر انقفلت</div><div class="v" id="sClosed">—</div><div class="s">من البداية</div></div>
+        <div class="card stat"><div class="k">👥 الأعضاء</div><div class="v" id="sMembers">—</div><div class="s" id="sJoins">—</div></div>
+        <div class="card stat"><div class="k">📝 تقديمات تنتظر</div><div class="v" id="sApps">—</div><div class="s">للإدارة العليا</div></div>
+      </div>
+      <div class="grid cols">
+        <div class="card"><h2>📈 التذاكر آخر 14 يوم <span class="muted" id="chartSum"></span></h2><div class="chart" id="chart" role="img" aria-label="رسم عدد التذاكر يومياً"></div></div>
+        <div class="card"><h2>🕐 آخر التذاكر</h2><div class="list" id="recent"></div></div>
+      </div>
+      <div class="grid cols">
+        <div class="card"><h2>🏷️ التذاكر حسب النوع</h2><div class="list" id="byType"></div></div>
+        <div class="card"><h2>🏆 أكثر إداري استلم تذاكر</h2><div class="list" id="topStaff"></div></div>
+      </div>
+    </section>
+
+    <!-- التذاكر -->
+    <section data-page="tickets" hidden>
+      <div class="top"><button class="btn sm menu" aria-label="القائمة">☰</button><div><h1>التذاكر</h1><p>كل تذكرة مع أجوبة العميل ونسخة المحادثة بعد الإغلاق</p></div></div>
+      <div class="tabs" id="tkTabs">
+        <button class="tab" data-f="open" aria-pressed="true">المفتوحة</button>
+        <button class="tab" data-f="closed" aria-pressed="false">المقفلة</button>
+        <button class="tab" data-f="all" aria-pressed="false">الكل</button>
+        <input class="search" id="tkSearch" type="text" placeholder="بحث بالاسم أو الرقم…" aria-label="بحث في التذاكر">
+      </div>
+      <div class="card"><div class="list" id="tkList"></div></div>
+    </section>
+
+    <!-- التقديمات -->
+    <section data-page="apps" hidden>
+      <div class="top"><button class="btn sm menu" aria-label="القائمة">☰</button><div><h1>طلبات التقديم</h1><p>اللي ينقبل ياخذ رتبة Support تلقائياً</p></div></div>
+      <div class="tabs" id="apTabs">
+        <button class="tab" data-f="pending" aria-pressed="true">تنتظر</button>
+        <button class="tab" data-f="done" aria-pressed="false">انرد عليها</button>
+      </div>
+      <div class="card"><div class="list" id="apList"></div></div>
+    </section>
+
+    <!-- إرسال -->
+    <section data-page="send" hidden>
+      <div class="top"><button class="btn sm menu" aria-label="القائمة">☰</button><div><h1>إرسال رسالة</h1><p>إعلان، عرض، أو تحديث — يطلع باسم البوت</p></div></div>
+      <div class="grid cols">
+        <form class="card" id="sendForm" novalidate>
+          <label for="mCh">الروم</label><select id="mCh"></select>
+          <label for="mText">نص عادي (اختياري)</label><textarea id="mText" maxlength="2000"></textarea>
+          <label class="check"><input type="checkbox" id="mEmb" checked> إمبد بتصميم نجلر</label>
+          <div id="embBox">
+            <label for="eTitle">العنوان</label><input type="text" id="eTitle" maxlength="256">
+            <label for="eDesc">الوصف</label><textarea id="eDesc" maxlength="4000"></textarea>
+            <div class="two"><div><label for="eColor">اللون</label><input type="text" id="eColor" value="#8b5cf6" dir="ltr"></div><div><label for="eImg">رابط صورة (https)</label><input type="url" id="eImg" dir="ltr"></div></div>
+          </div>
+          <label class="check"><input type="checkbox" id="mPing"> اسمح بمنشن @everyone والرتب</label>
+          <div class="actions"><button class="btn primary" type="submit">إرسال 📣</button></div>
+        </form>
+        <div class="card"><h2>👀 المعاينة</h2><div class="preview" id="mPrev"></div></div>
+      </div>
+    </section>
+
+    <!-- الفريق -->
+    <section data-page="team" hidden>
+      <div class="top"><button class="btn sm menu" aria-label="القائمة">☰</button><div><h1>الفريق</h1><p>الإدارة وخدمة العملاء وأداؤهم في التذاكر</p></div></div>
+      <div class="card"><div class="list" id="teamList"></div></div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section data-page="settings" hidden>
+      <div class="top"><button class="btn sm menu" aria-label="القائمة">☰</button><div><h1>الإعدادات</h1><p>تتطبق على البوت مباشرة، ولوحة التذاكر تنعاد تلقائياً</p></div></div>
+      <form class="grid cols" id="setForm" novalidate>
+        <div class="card">
+          <h2>🕐 الدوام ولوحة التذاكر</h2>
+          <label for="sHours">نص أوقات خدمة العملاء</label><input type="text" id="sHours" maxlength="120">
+          <div class="two"><div><label for="sOpenT">يبدأ</label><input type="time" id="sOpenT"></div><div><label for="sCloseT">ينتهي</label><input type="time" id="sCloseT"></div></div>
+          <p class="hint">برا هالوقت التذكرة تنفتح عادي، بس العميل ينبه إن الرد بيتأخر.</p>
+          <label for="sTitle">عنوان اللوحة</label><input type="text" id="sTitle" maxlength="200">
+          <label for="sNote">التنويه</label><textarea id="sNote" maxlength="1500"></textarea>
+        </div>
+        <div class="card">
+          <h2>🎫 أنواع التذاكر</h2>
+          <div id="sTypes"></div>
+          <h2 style="margin-top:22px">🛡️ الحماية</h2>
+          <label class="check"><input type="checkbox" id="gInv"> منع روابط السيرفرات</label>
+          <label class="check"><input type="checkbox" id="gSpam"> منع السبام (تايم أوت 5 دقايق)</label>
+          <label class="check"><input type="checkbox" id="gMen"> منع المنشن الجماعي</label>
+          <label class="check"><input type="checkbox" id="sAuto"> رتبة Member تلقائية للداخلين</label>
+          <h2 style="margin-top:22px">🔁 إعادة نشر اللوحات</h2>
+          <div class="actions" id="reposts">
+            <button class="btn sm" type="button" data-r="tickets">🎫 التذاكر</button>
+            <button class="btn sm" type="button" data-r="apply">📝 التقديم</button>
+            <button class="btn sm" type="button" data-r="rules">📜 القوانين</button>
+            <button class="btn sm" type="button" data-r="welcome">👋 الترحيب</button>
+          </div>
+          <div class="actions"><button class="btn primary" type="submit">احفظ الإعدادات</button></div>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dlg-h"><h3 id="dlgT"></h3><button class="btn sm" id="dlgX" aria-label="إغلاق">✕</button></div><div class="dlg-b" id="dlgB"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
